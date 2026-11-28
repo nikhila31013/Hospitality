@@ -1,0 +1,9 @@
+package com.grandvista.authservice;
+import org.springframework.web.bind.annotation.*;import java.util.*;import java.nio.charset.StandardCharsets;import javax.crypto.Mac;import javax.crypto.spec.SecretKeySpec;import java.time.Instant;import java.util.Base64;
+@RestController @RequestMapping("/api/auth") public class AuthController {
+ private static final String SECRET=System.getenv().getOrDefault("JWT_SECRET","change-this-demo-secret-to-a-long-random-production-secret");
+ record LoginRequest(String username,String password){} record TokenResponse(String accessToken,String tokenType,long expiresIn){}
+ @PostMapping("/login") public TokenResponse login(@RequestBody LoginRequest req){ if(req.username()==null||req.password()==null||req.username().isBlank()||req.password().isBlank()) throw new IllegalArgumentException("username and password are required"); long now=Instant.now().getEpochSecond(); String h=b64("{\"alg\":\"HS256\",\"typ\":\"JWT\"}"); String p=b64("{\"sub\":\""+req.username().replace("\"","")+"\",\"role\":\"USER\",\"iat\":"+now+",\"exp\":"+(now+3600)+"}"); String body=h+"."+p; return new TokenResponse(body+"."+sign(body),"Bearer",3600); }
+ @GetMapping("/health") public Map<String,String> health(){return Map.of("status","UP","service","auth-service");}
+ private String b64(String s){return Base64.getUrlEncoder().withoutPadding().encodeToString(s.getBytes(StandardCharsets.UTF_8));} private String sign(String s){try{Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8),"HmacSHA256"));return Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(s.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
+}

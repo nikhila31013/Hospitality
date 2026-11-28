@@ -1,0 +1,1 @@
+package com.grandvista.bookingservice; import org.springframework.data.jpa.repository.JpaRepository;import java.time.LocalDate;import java.util.List; public interface BookingRepository extends JpaRepository<Booking,Long>{List<Booking> findByRoomIdAndStatusIn(Long roomId,List<String> statuses); }

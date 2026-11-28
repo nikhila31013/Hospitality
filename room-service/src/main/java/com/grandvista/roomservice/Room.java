@@ -1,0 +1,3 @@
+package com.grandvista.roomservice;
+import jakarta.persistence.*;
+@Entity public class Room { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id; public String propertyName; public String roomType; public int capacity; public double pricePerNight; public boolean active=true; public boolean available=true; public Room(){} public Room(String p,String t,int c,double price){propertyName=p;roomType=t;capacity=c;pricePerNight=price;} }

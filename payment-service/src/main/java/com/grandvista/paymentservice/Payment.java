@@ -1,0 +1,1 @@
+package com.grandvista.paymentservice; import jakarta.persistence.*;import java.time.Instant; @Entity public class Payment { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) public Long id; public Long bookingId; public double amount; public String method; public String status; public String transactionRef; public Instant createdAt=Instant.now(); public Payment(){} }

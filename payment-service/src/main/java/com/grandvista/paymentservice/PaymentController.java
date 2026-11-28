@@ -1,0 +1,6 @@
+package com.grandvista.paymentservice;
+import org.springframework.web.bind.annotation.*;import org.springframework.http.*;import java.util.*;
+@RestController @RequestMapping("/api/payments") public class PaymentController {private final PaymentRepository repo;public PaymentController(PaymentRepository r){repo=r;} record PaymentRequest(Long bookingId,double amount,String method){}
+ @PostMapping public ResponseEntity<?> pay(@RequestBody PaymentRequest req){if(req.bookingId()==null||req.amount()<=0||req.method()==null||req.method().isBlank())return ResponseEntity.badRequest().body(Map.of("error","bookingId, positive amount and method are required"));Payment p=new Payment();p.bookingId=req.bookingId();p.amount=req.amount();p.method=req.method();p.status="DEMO_APPROVED";p.transactionRef="GV-"+UUID.randomUUID();return ResponseEntity.status(201).body(repo.save(p));}
+ @GetMapping public List<Payment> all(){return repo.findAll();}@GetMapping("/{id}") public Payment one(@PathVariable Long id){return repo.findById(id).orElseThrow(()->new NoSuchElementException("Payment not found"));}
+}
